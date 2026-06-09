@@ -1,7 +1,10 @@
 package com.tale.init;
 
 import com.blade.Blade;
+import com.blade.ioc.Ioc;
+import com.blade.ioc.annotation.Inject;
 import com.tale.controller.admin.AttachController;
+import com.tale.service.HeartbeatService;
 
 import java.io.File;
 import java.lang.reflect.Method;
@@ -20,11 +23,36 @@ public final class TaleLoader {
     }
 
     private static Blade blade;
+    
+    private static HeartbeatService heartbeatService;
 
     public static void init(Blade blade) {
         TaleLoader.blade = blade;
         loadPlugins();
         loadThemes();
+        initHeartbeat();
+    }
+    
+    /**
+     * 初始化心跳服务
+     */
+    private static void initHeartbeat() {
+        try {
+            Ioc ioc = blade.getIoc();
+            heartbeatService = ioc.getBean(HeartbeatService.class);
+            if (heartbeatService != null) {
+                heartbeatService.start();
+            }
+        } catch (Exception e) {
+            System.err.println("心跳服务初始化失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 获取心跳服务实例
+     */
+    public static HeartbeatService getHeartbeatService() {
+        return heartbeatService;
     }
 
     public static void loadThemes() {
